@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NHCS nhập">
+<meta name="theme-color" content="#0b5394">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>NHCS nhập</title>
+<style>
+:root{--nen:#f2f4f7;--the:#fff;--chu:#1b1f24;--phu:#667085;--chinh:#0b5394;--vien:#d0d5dd;--do:#c0392b;--xanh:#1e8e3e}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--nen);color:var(--chu);padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{background:var(--chinh);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+header small{font-weight:400;opacity:.85}
+main{padding:12px}
+.the{background:var(--the);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+h2{font-size:19px;margin:0 0 10px}
+label{display:block;font-size:14px;color:var(--phu);margin:10px 0 4px}
+input,textarea,select{width:100%;font:inherit;padding:10px;border:1px solid var(--vien);border-radius:8px;background:#fff;color:var(--chu)}
+textarea{min-height:110px;resize:vertical}
+.hai{display:flex;gap:10px}.hai>div{flex:1}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 14px;background:var(--chinh);color:#fff;width:100%;margin-top:14px}
+button.phu{background:#e4e7ec;color:var(--chu)}
+button.nho{width:auto;padding:6px 10px;margin:0;font-size:14px}
+button:disabled{opacity:.5}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--vien);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:8px 2px;font-size:13px;color:var(--phu);text-decoration:none}
+nav a b{display:block;font-size:20px;line-height:1.2}
+nav a.mo{color:var(--chinh);font-weight:600}
+.dem{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--do);color:#fff;font-size:12px;margin-left:2px}
+.dong{border-top:1px solid #eaecf0;padding:10px 0;display:flex;gap:10px;align-items:flex-start}
+.dong:first-child{border-top:0}
+.dong .nd{flex:1;min-width:0;word-wrap:break-word}
+.dong img{width:56px;height:56px;object-fit:cover;border-radius:6px}
+.phu{color:var(--phu);font-size:14px}
+.tb{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));background:#1b1f24;color:#fff;padding:12px;border-radius:10px;display:none;z-index:9}
+.anh{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.anh img{width:70px;height:70px;object-fit:cover;border-radius:6px}
+.an{display:none}
+</style>
+</head>
+<body>
+<header><span>NHCS nhập từ điện thoại</span><small id="mang"></small></header>
+<main>
+<section id="tab-ss" class="the">
+  <h2>Sửa sai, bổ sung hồ sơ</h2>
+  <label>CIF hoặc họ tên khách hàng</label><input id="ss-kh" autocomplete="off">
+  <label>Lỗi sai/thiếu</label><textarea id="ss-loi"></textarea>
+  <label>Chương trình (mã, có thể trống)</label><input id="ss-ct" inputmode="numeric" autocomplete="off">
+  <button id="ss-luu">Lưu vào danh sách chờ gửi</button>
+</section>
+
+<section id="tab-lv" class="the an">
+  <h2>Làm việc với khách hàng</h2>
+  <label>CIF hoặc họ tên khách hàng</label><input id="lv-kh" autocomplete="off">
+  <label>Ngày làm việc</label><input id="lv-ngay" type="date">
+  <label>Nội dung làm việc</label><textarea id="lv-nd"></textarea>
+  <div class="hai">
+    <div><label>Cam kết trả gốc (triệu)</label><input id="lv-goc" inputmode="decimal" autocomplete="off"></div>
+    <div><label>Cam kết trả lãi (triệu)</label><input id="lv-lai" inputmode="decimal" autocomplete="off"></div>
+  </div>
+  <label>Hẹn ngày trả (có thể trống)</label><input id="lv-hen" type="date">
+  <button id="lv-luu">Lưu vào danh sách chờ gửi</button>
+</section>
+
+<section id="tab-bb" class="the an">
+  <h2>Ảnh, PDF biên bản</h2>
+  <label>CIF khách hàng (tên file bắt đầu bằng CIF để phần mềm tự gán)</label><input id="bb-cif" inputmode="numeric" autocomplete="off">
+  <label>Chụp ảnh hoặc chọn ảnh, file PDF</label>
+  <input id="bb-tep" type="file" accept="image/*,application/pdf" multiple>
+  <div id="bb-xem" class="anh"></div>
+  <button id="bb-luu">Lưu vào danh sách chờ gửi</button>
+</section>
+
+<section id="tab-gui" class="an">
+  <div class="the">
+    <h2>Chờ gửi <span id="gui-dem" class="phu"></span></h2>
+    <div class="phu">Bấm Gửi, chọn <b>Lưu vào Tệp</b> (Save to Files) &gt; OneDrive &gt; workspace &gt; 13_DienThoai &gt; <b>Nhap</b> (ghi chép) hoặc <b>Anh</b> (ảnh). Cần có mạng khi gửi.</div>
+    <button id="gui-ghi">Gửi ghi chép (vào thư mục Nhap)</button>
+    <button id="gui-anh">Gửi ảnh, PDF (vào thư mục Anh)</button>
+    <div id="gui-ds" style="margin-top:12px"></div>
+  </div>
+  <div class="the">
+    <h2>Đã gửi (30 ngày)</h2>
+    <div id="da-ds"></div>
+  </div>
+</section>
+</main>
+
+<nav>
+  <a href="#ss" data-tab="ss"><b>✎</b>Sửa sai</a>
+  <a href="#lv" data-tab="lv"><b>☏</b>Làm việc</a>
+  <a href="#bb" data-tab="bb"><b>▣</b>Biên bản</a>
+  <a href="#gui" data-tab="gui"><b>⇪</b>Chờ gửi<span id="nav-dem"></span></a>
+</nav>
+<div id="tb" class="tb"></div>
+
+<script>
+'use strict';
+// Dữ liệu chỉ lưu trong iPhone (IndexedDB) đến khi gửi vào OneDrive; không gửi đi nơi khác.
+var $ = function (id) { return document.getElementById(id); };
+var DB = null;
+function moDB() {
+  return new Promise(function (ok, loi) {
+    var r = indexedDB.open('nhcs_nhap', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('muc', { keyPath: 'id' }); };
+    r.onsuccess = function () { DB = r.result; ok(); };
+    r.onerror = function () { loi(r.error); };
+  });
+}
+function giaoDich(che, fn) {
+  return new Promise(function (ok, loi) {
+    var t = DB.transaction('muc', che), s = t.objectStore('muc'), kq = fn(s);
+    t.oncomplete = function () { ok(kq && kq.result); };
+    t.onerror = function () { loi(t.error); };
+  });
+}
+function tatCa() { return giaoDich('readonly', function (s) { return s.getAll(); }); }
+function ghi(m) { return giaoDich('readwrite', function (s) { s.put(m); }); }
+function xoa(id) { return giaoDich('readwrite', function (s) { s.delete(id); }); }
+
+function bao(s) { var t = $('tb'); t.textContent = s; t.style.display = 'block'; clearTimeout(bao.h); bao.h = setTimeout(function () { t.style.display = 'none'; }, 2600); }
+function boSo(s) { return String(s || '').replace(/\d{12,}/g, '').trim(); } // không giữ số CCCD
+function hai(n) { return (n < 10 ? '0' : '') + n; }
+function gio(d) { return d.getFullYear() + hai(d.getMonth() + 1) + hai(d.getDate()) + '_' + hai(d.getHours()) + hai(d.getMinutes()) + hai(d.getSeconds()); }
+function ddmm(v) { if (!v) return ''; var p = v.split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
+function hienGio(t) { var d = new Date(t); return hai(d.getDate()) + '/' + hai(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + hai(d.getHours()) + ':' + hai(d.getMinutes()); }
+function homNay() { var d = new Date(); return d.getFullYear() + '-' + hai(d.getMonth() + 1) + '-' + hai(d.getDate()); }
+function so(s) { s = String(s || '').trim().replace(/\s/g, ''); if (!s) return ''; if (s.indexOf(',') >= 0 && s.indexOf('.') < 0) s = s.replace(',', '.'); var n = parseFloat(s); return isNaN(n) ? '' : String(n); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+var dem = 0;
+function maMoi() { return Date.now() + '_' + (++dem); }
+
+// ---- Tab ----
+function moTab(t) {
+  ['ss', 'lv', 'bb', 'gui'].forEach(function (x) { $('tab-' + x).classList.toggle('an', x !== t); });
+  document.querySelectorAll('nav a').forEach(function (a) { a.classList.toggle('mo', a.dataset.tab === t); });
+  if (t === 'gui') veGui();
+}
+document.querySelectorAll('nav a').forEach(function (a) {
+  a.addEventListener('click', function (e) { e.preventDefault(); history.replaceState(null, '', '#' + a.dataset.tab); moTab(a.dataset.tab); });
+});
+
+// ---- Sửa sai ----
+$('ss-luu').onclick = function () {
+  var kh = boSo($('ss-kh').value), loi = boSo($('ss-loi').value), ct = boSo($('ss-ct').value);
+  if (!kh) { bao('Chưa gõ CIF hoặc họ tên.'); return; }
+  if (!loi) { bao('Chưa gõ lỗi sai/thiếu.'); return; }
+  ghi({ id: maMoi(), kieu: 'ghi', luc: Date.now(), da: 0, ten: 'SS', dl: { loai: 'suasai', kh: kh, loi: loi, ct: ct } }).then(function () {
+    $('ss-kh').value = ''; $('ss-loi').value = ''; $('ss-ct').value = ''; bao('Đã lưu. Vào Chờ gửi để gửi.'); demLai();
+  });
+};
+
+// ---- Làm việc ----
+$('lv-ngay').value = homNay();
+$('lv-luu').onclick = function () {
+  var kh = boSo($('lv-kh').value), nd = boSo($('lv-nd').value);
+  if (!kh) { bao('Chưa gõ CIF hoặc họ tên.'); return; }
+  if (!nd) { bao('Chưa gõ nội dung làm việc.'); return; }
+  var dl = { loai: 'lamviec', kh: kh, ngay: ddmm($('lv-ngay').value), noidung: nd, ckgoc: so($('lv-goc').value), cklai: so($('lv-lai').value), hen: ddmm($('lv-hen').value) };
+  ghi({ id: maMoi(), kieu: 'ghi', luc: Date.now(), da: 0, ten: 'LV', dl: dl }).then(function () {
+    ['lv-kh', 'lv-nd', 'lv-goc', 'lv-lai', 'lv-hen'].forEach(function (x) { $(x).value = ''; });
+    $('lv-ngay').value = homNay(); bao('Đã lưu. Vào Chờ gửi để gửi.'); demLai();
+  });
+};
+
+// ---- Biên bản ----
+$('bb-tep').onchange = function () {
+  var xem = $('bb-xem'); xem.innerHTML = '';
+  Array.prototype.forEach.call(this.files, function (f) {
+    if (/^image\//.test(f.type)) { var i = document.createElement('img'); i.src = URL.createObjectURL(f); xem.appendChild(i); }
+    else { var s = document.createElement('span'); s.className = 'phu'; s.textContent = f.name; xem.appendChild(s); }
+  });
+};
+$('bb-luu').onclick = function () {
+  var cif = $('bb-cif').value.replace(/\D/g, ''), tep = $('bb-tep').files;
+  if (!cif) { bao('Chưa gõ CIF.'); return; }
+  if (cif.length >= 12) { bao('CIF không đúng (dãy quá dài).'); return; }
+  if (!tep.length) { bao('Chưa chụp hoặc chọn ảnh.'); return; }
+  var g = gio(new Date()), ds = [];
+  Array.prototype.forEach.call(tep, function (f, i) {
+    var duoi = (f.name.match(/\.[A-Za-z0-9]+$/) || [''])[0].toLowerCase();
+    if (!duoi) duoi = f.type === 'application/pdf' ? '.pdf' : '.jpg';
+    if (duoi === '.jpeg') duoi = '.jpg';
+    ds.push(ghi({ id: maMoi(), kieu: 'anh', luc: Date.now(), da: 0, cif: cif, tenTep: cif + '_' + g + '_' + (i + 1) + duoi, loaiTep: f.type || 'application/octet-stream', tep: f }));
+  });
+  Promise.all(ds).then(function () {
+    $('bb-cif').value = ''; $('bb-tep').value = ''; $('bb-xem').innerHTML = ''; bao('Đã lưu ' + ds.length + ' tệp. Vào Chờ gửi để gửi.'); demLai();
+  }).catch(function (e) { bao('Không lưu được: ' + e); });
+};
+
+// ---- Chờ gửi ----
+function tenGhi(m) { return m.ten + '_' + gio(new Date(m.luc)) + '_' + m.id.split('_')[1] + '.json'; }
+function moTa(m) {
+  if (m.kieu === 'anh') return '<b>Ảnh</b> ' + esc(m.tenTep);
+  var d = m.dl;
+  if (d.loai === 'suasai') return '<b>Sửa sai</b> · ' + esc(d.kh) + '<br>' + esc(d.loi) + (d.ct ? ' <span class="phu">(CT ' + esc(d.ct) + ')</span>' : '');
+  return '<b>Làm việc</b> ' + esc(d.ngay) + ' · ' + esc(d.kh) + '<br>' + esc(d.noidung) +
+    ((d.ckgoc || d.cklai || d.hen) ? '<br><span class="phu">Cam kết gốc ' + esc(d.ckgoc || 0) + ', lãi ' + esc(d.cklai || 0) + (d.hen ? ', hẹn ' + esc(d.hen) : '') + '</span>' : '');
+}
+function demLai() {
+  return tatCa().then(function (ds) {
+    var n = ds.filter(function (m) { return !m.da; }).length;
+    $('nav-dem').innerHTML = n ? ' <span class="dem">' + n + '</span>' : '';
+    return ds;
+  });
+}
+function veGui() {
+  demLai().then(function (ds) {
+    var cho = ds.filter(function (m) { return !m.da; }).sort(function (a, b) { return a.luc - b.luc; });
+    var da = ds.filter(function (m) { return m.da; }).sort(function (a, b) { return b.da - a.da; });
+    $('gui-dem').textContent = cho.length ? '(' + cho.length + ')' : '';
+    $('gui-ghi').disabled = !cho.some(function (m) { return m.kieu === 'ghi'; });
+    $('gui-anh').disabled = !cho.some(function (m) { return m.kieu === 'anh'; });
+    $('gui-ds').innerHTML = cho.length ? cho.map(function (m) {
+      var hinh = m.kieu === 'anh' && /^image\//.test(m.loaiTep) ? '<img src="' + URL.createObjectURL(m.tep) + '">' : '';
+      return '<div class="dong">' + hinh + '<div class="nd">' + moTa(m) + '<div class="phu">' + hienGio(m.luc) + '</div></div><button class="nho phu" data-xoa="' + m.id + '">Xóa</button></div>';
+    }).join('') : '<div class="phu">Không có mục chờ gửi.</div>';
+    $('da-ds').innerHTML = da.length ? da.map(function (m) {
+      return '<div class="dong"><div class="nd">' + moTa(m) + '<div class="phu">Gửi ' + hienGio(m.da) + '</div></div></div>';
+    }).join('') : '<div class="phu">Chưa có.</div>';
+  });
+}
+$('gui-ds').addEventListener('click', function (e) {
+  var id = e.target.dataset && e.target.dataset.xoa; if (!id) return;
+  if (confirm('Xóa mục này (không gửi)?')) xoa(id).then(veGui);
+});
+
+function chiaSe(tep, ds) {
+  if (navigator.canShare && navigator.canShare({ files: tep })) {
+    return navigator.share({ files: tep }).then(function () { return true; }, function (e) {
+      if (e && e.name === 'AbortError') return false; throw e;
+    });
+  }
+  // Trình duyệt không chia sẻ được tệp: tải từng tệp về (vào Tệp > Tải về), Rune chuyển vào OneDrive
+  tep.forEach(function (f) { var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); });
+  return Promise.resolve(confirm('Đã tải về thư mục Tải về. Chuyển các tệp này vào OneDrive xong thì bấm OK để đánh dấu đã gửi.'));
+}
+function gui(kieu) {
+  tatCa().then(function (ds) {
+    var cho = ds.filter(function (m) { return !m.da && m.kieu === kieu; });
+    if (!cho.length) return;
+    var tep = cho.map(function (m) {
+      if (kieu === 'anh') return new File([m.tep], m.tenTep, { type: m.loaiTep });
+      return new File([JSON.stringify(m.dl)], tenGhi(m), { type: 'application/json' });
+    });
+    return chiaSe(tep, cho).then(function (xong) {
+      if (!xong) { bao('Chưa gửi.'); return; }
+      var t = Date.now();
+      return Promise.all(cho.map(function (m) {
+        m.da = t;
+        if (m.kieu === 'anh') { delete m.tep; } // đã vào OneDrive thì không giữ ảnh trong máy
+        return ghi(m);
+      })).then(function () { bao('Đã gửi ' + cho.length + ' mục.'); veGui(); });
+    });
+  }).catch(function (e) { bao('Không gửi được: ' + (e && e.message || e)); });
+}
+$('gui-ghi').onclick = function () { gui('ghi'); };
+$('gui-anh').onclick = function () { gui('anh'); };
+
+// Dọn mục đã gửi quá 30 ngày
+function don() {
+  var han = Date.now() - 30 * 864e5;
+  return tatCa().then(function (ds) { return Promise.all(ds.filter(function (m) { return m.da && m.da < han; }).map(function (m) { return xoa(m.id); })); });
+}
+
+function mang() { $('mang').textContent = navigator.onLine ? '' : 'Không có mạng'; }
+window.addEventListener('online', mang); window.addEventListener('offline', mang);
+
+moDB().then(don).then(function () {
+  mang(); moTab((location.hash || '#ss').slice(1) || 'ss'); demLai();
+}).catch(function (e) { bao('Không mở được bộ nhớ: ' + e); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+</script>
+</body>
+</html>
